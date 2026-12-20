@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Edit my website</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* A plain, friendly form editor. It edits a copy of data.js in your browser and lets you
+   download the finished file. Nothing is sent anywhere. */
+:root{--ink:#0C3A40;--ink-2:#3C5A5F;--paper:#F7FAF7;--card:#fff;--line:#CFDDD9;--sun:#F6BD2D;--teal:#0F6B6F;--blush:#F29BA8;--warn:#9A3B0B;
+  --ui:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;--read:"Newsreader",Georgia,serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.05rem/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header.top h1{font:700 1.25rem var(--ui);margin:0;margin-right:auto}
+header.top a{color:#BFE9E4}
+.state{font-size:.92rem;color:#BFE9E4}
+.state.dirty{color:var(--sun);font-weight:600}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:.45em 1.1em;font-weight:600;cursor:pointer;font-size:.98rem}
+.btn:hover{background:#EAF4F1}
+.btn.go{background:var(--sun);border-color:var(--sun);color:#2B2100}
+.btn.go:hover{background:#FFD25E}
+.btn.small{padding:.2em .75em;font-size:.88rem;border-width:1.5px}
+.btn.danger{border-color:var(--warn);color:var(--warn)}
+.btn.danger.sure{background:var(--warn);color:#fff}
+header.top .btn{border-color:#BFE9E4;background:transparent;color:#fff}
+header.top .btn.go{background:var(--sun);border-color:var(--sun);color:#2B2100}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+nav.side{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:4px}
+nav.side button{text-align:left;border:0;background:transparent;border-radius:10px;padding:.5em .9em;cursor:pointer;font-weight:500}
+nav.side button:hover{background:#E4EFEC}
+nav.side button[aria-current="true"]{background:var(--ink);color:#fff}
+nav.side hr{border:0;border-top:1px solid var(--line);margin:8px 0;width:100%}
+main{min-width:0}
+main h2{font:700 1.8rem/1.15 var(--ui);margin:0 0 .3em}
+.help{font:400 1.08rem/1.55 var(--read);color:var(--ink-2);max-width:42em;margin:0 0 1em}
+.banner{background:#FFF4CE;border:1.5px solid var(--sun);border-radius:12px;padding:12px 16px;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.banner p{margin:0;flex:1 1 260px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;min-width:0}
+.field>label,.field>.lbl{font-weight:600;font-size:.95rem}
+.field .note{font:400 .95rem/1.4 var(--read);color:var(--ink-2)}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;border:1.5px solid #9DB8B3;border-radius:10px;padding:.55em .75em;background:#fff;min-height:44px}
+input[type=number]{max-width:14em}
+textarea{resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
+.check{display:flex;gap:10px;align-items:center}
+fieldset.group{border:1.5px solid var(--line);border-radius:14px;margin:0 0 16px;padding:14px 16px 4px;background:#FCFEFD}
+fieldset.group>legend{font-weight:700;padding:0 8px}
+details.item{border:1.5px solid var(--line);border-radius:14px;background:#fff;margin:0 0 10px}
+details.item>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"+";font-weight:700;color:var(--teal);width:1ch;flex:none}
+details.item[open]>summary::before{content:"−"}
+details.item>summary .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.item>.body{padding:6px 16px 14px;border-top:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.strlist .srow{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.strlist .srow textarea{flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+.stat{background:#EAF4F1;border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}
+.stat span{font-size:.9rem;color:var(--ink-2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:.6em 1.3em;font-weight:600;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw}
+.err{color:var(--warn);font-weight:600}
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr;gap:12px}
+  nav.side{position:static;flex-direction:row;flex-wrap:wrap}
+  nav.side hr{display:none}
+  nav.side button{border:1.5px solid var(--line);background:#fff}
+  header.top{position:static}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Edit my website</h1>
+  <span class="state" id="state" role="status" aria-live="polite">No changes yet</span>
+  <a href="index.html">Back to my site</a>
+  <button class="btn" type="button" id="copyBtn">Copy text</button>
+  <button class="btn go" type="button" id="dlBtn">Download data.js</button>
+</header>
+
+<div class="shell">
+  <nav class="side" id="side" aria-label="Sections"></nav>
+  <main id="main" tabindex="-1">
+    <div class="banner" id="draftBanner" hidden>
+      <p>You have edits from an earlier visit that were never downloaded.</p>
+      <button class="btn small" type="button" id="restoreBtn">Restore them</button>
+      <button class="btn small" type="button" id="discardBtn">Throw them away</button>
+    </div>
+    <div id="panel"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  if(!window.SITE){document.getElementById("panel").innerHTML='<p class="err">I could not find data.js next to this page. Keep editor.html and data.js in the same folder.</p>';return;}
+
+  var DRAFT_KEY="riya-website-draft-v1";
+  var clone=function(o){return JSON.parse(JSON.stringify(o));};
+  var original=clone(window.SITE);
+  var state=clone(window.SITE);
+  var lastDownload=JSON.stringify(state);
+  var current="quick";
+  var openSet=new WeakSet();
+
+  var LABELS={
+    full:"Full name",short:"Short name",prefix:"Title (Dr)",display:"Name in the top bar (with Dr)",first:"First name",
+    topics:"Topics I work on (one box each, shown as small pills)",closing:"Closing line (a [link](#contact) to the Contact section works)",
+    title:"Title",rows:"Names",name:"Name",note:"Small note under it",foot:"Closing line",
+    headline:"Big headline",lead:"Intro sentence",badge:"Small line under my name",greeting:"Greeting",script:"Greeting in Malayalam",say:"How it is said",
+    email:"Email",location:"Where I am based",links:"Profile links",key:"Which profile",label:"Name shown",url:"Web address",
+    citations:"Citations",hIndex:"h-index",source:"Where the numbers come from",updated:"Date of these numbers",live:"Automatic numbers",enabled:"Fetch numbers automatically",orcid:"ORCID number",
+    src:"Photo file",thumb:"Small copy of the photo (optional)",w:"Width in pixels (optional)",h:"Height in pixels (optional)",alt:"Photo description (for screen readers)",caption:"Caption",groups:"Trips and events",photos:"Photos",when:"When",
+    heading:"Section heading",paragraphs:"Paragraphs",pillars:"Research areas",question:"The question it asks",text:"Text",read:"Links to read",
+    items:"Items",year:"Year",kind:"Type",authors:"Authors",venue:"Journal or outlet",plain:"One plain-language line (optional)",
+    group:"Group",place:"Place",country:"Country",event:"Event",topic:"What I spoke about",status:"Status",
+    copyright:"Copyright line",hero:"First screen",about:"About me",aka:"Also known as",research:"Research",publications:"Papers",
+    beyond:"Beyond the lab",education:"Education",awards:"Awards",talks:"Talks and schools",gallery:"Photo gallery",patents:"Patents",skills:"Toolkit",contact:"Contact",footer:"Footer",images:"Photos",metrics:"Numbers (advanced)"
+  };
+  var SECTION_NAMES={name:"My name",aka:"Also known as",hero:"First screen",links:"Profile links",metrics:"Numbers (advanced)",images:"Photos",about:"About me",research:"Research areas",publications:"Papers",beyond:"Beyond the lab",education:"Education",awards:"Awards",talks:"Talks and schools",gallery:"Photo gallery",patents:"Patents",skills:"Toolkit",contact:"Contact section",footer:"Footer"};
+  var SELECTS={
+    kind:[["first","First author"],["co","Co-author"],["writing","Public writing"]],
+    status:[["granted","Granted"],["pending","Filed, pending"]],
+    key:[["orcid","ORCID"],["scholar","Google Scholar"],["researchgate","ResearchGate"],["linkedin","LinkedIn"],["youtube","YouTube"]]
+  };
+  var MULTILINE={lead:1,text:1,plain:1,foot:1,question:1,alt:1,closing:1};
+  var label=function(k){return LABELS[k]||String(k).replace(/([a-z])([A-Z])/g," $1").replace(/^./,function(c){return c.toUpperCase();});};
+
+  function h(tag,attrs){
+    var el=document.createElement(tag);
+    if(attrs){for(var k in attrs){
+      if(k==="class")el.className=attrs[k];
+      else if(k==="text")el.textContent=attrs[k];
+      else if(k.slice(0,2)==="on")el.addEventListener(k.slice(2),attrs[k]);
+      else if(attrs[k]!==false&&attrs[k]!=null)el.setAttribute(k,attrs[k]===true?"":attrs[k]);
+    }}
+    for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;el.appendChild(typeof c==="string"?document.createTextNode(c):c);}
+    return el;
+  }
+  var uid=0;
+  var nextId=function(){return "f"+(++uid);};
+
+  /* ---------- state tracking ---------- */
+  var saveTimer=null;
+  function changed(){
+    updateState();
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){
+      try{localStorage.setItem(DRAFT_KEY,JSON.stringify({at:Date.now(),data:state}));}catch(e){}
+    },400);
+  }
+  function updateState(){
+    var el=document.getElementById("state");
+    var now=JSON.stringify(state);
+    if(now===lastDownload){el.textContent=(now===JSON.stringify(original))?"No changes yet":"All changes downloaded";el.className="state";}
+    else{el.textContent="Changes not downloaded yet";el.className="state dirty";}
+  }
+  var toastTimer=null;
+  function toast(msg){
+    var t=document.getElementById("toast");t.textContent=msg;t.hidden=false;
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},3200);
+  }
+
+  /* ---------- field builders ---------- */
+  function strField(obj,key,opts){
+    opts=opts||{};
+    var id=nextId(),val=obj[key],long=MULTILINE[key]||val.length>90||val.indexOf("\n")>-1;
+    var input;
+    if(SELECTS[key]){
+      input=h("select",{id:id});
+      var found=false;
+      SELECTS[key].forEach(function(o){var op=h("option",{value:o[0],text:o[1]});if(o[0]===val){op.selected=true;found=true;}input.appendChild(op);});
+      if(!found){var odd=h("option",{value:val,text:val});odd.selected=true;input.insertBefore(odd,input.firstChild);}
+    }else if(long){
+      input=h("textarea",{id:id,rows:Math.min(10,Math.max(2,Math.ceil(val.length/72)))});
+      input.value=val;
+    }else{
+      input=h("input",{id:id,type:"text"});input.value=val;
+    }
+    input.addEventListener("input",function(){
+      obj[key]=input.value;
+      if(input.tagName==="TEXTAREA")input.rows=Math.min(12,Math.max(2,Math.ceil(input.value.length/72)));
+      if(opts.onInput)opts.onInput(input.value);
+      changed();
+    });
+    return h("div",{class:"field"},h("label",{for:id,text:opts.label||label(key)}),input,opts.note?h("span",{class:"note",text:opts.note}):null);
+  }
+  function numField(obj,key,opts){
+    opts=opts||{};var id=nextId();
+    var input=h("input",{id:id,type:"number",step:opts.step||"1",inputmode:"numeric"});input.value=obj[key];
+    input.addEventListener("input",function(){var n=parseFloat(input.value);if(isFinite(n)){obj[key]=n;if(opts.onInput)opts.onInput(n);changed();}});
+    return h("div",{class:"field"},h("label",{for:id,text:opts.label||label(key)}),input,opts.note?h("span",{class:"note",text:opts.note}):null);
+  }
+  function boolField(obj,key,opts){
+    opts=opts||{};var id=nextId();
+    var input=h("input",{id:id,type:"checkbox"});input.checked=!!obj[key];
+    input.addEventListener("change",function(){obj[key]=input.checked;changed();});
+    return h("div",{class:"field"},h("div",{class:"check"},input,h("label",{for:id,text:opts.label||label(key),style:"font-weight:600"})),opts.note?h("span",{class:"note",text:opts.note}):null);
+  }
+
+  function blank(v,keepKeys){
+    if(Array.isArray(v))return [];
+    if(v&&typeof v==="object"){var o={};for(var k in v){o[k]=(keepKeys&&SELECTS[k])?v[k]:((k==="w"||k==="h")?0:blank(v[k],keepKeys));}return o;}
+    if(typeof v==="number")return v;
+    if(typeof v==="boolean")return false;
+    return "";
+  }
+  function itemTitle(it,i){
+    var pick=it.title||it.name||it.heading||it.label||it.group||it.place||it.question||it.caption||it.src||"";
+    if(typeof pick!=="string")pick="";
+    var yr=it.year&&it.title?it.year+"  ":"";
+    return (i+1)+".  "+yr+(pick||"(new, fill me in)");
+  }
+  function confirmBtn(text,action,cls){
+    var b=h("button",{type:"button",class:"btn small danger",text:text});
+    var timer=null;
+    b.addEventListener("click",function(){
+      if(b.classList.contains("sure")){clearTimeout(timer);action();return;}
+      b.classList.add("sure");b.textContent="Sure? Click again";
+      timer=setTimeout(function(){b.classList.remove("sure");b.textContent=text;},3000);
+    });
+    return b;
+  }
+
+  function arrayField(parent,key){
+    var arr=parent[key];
+    var box=h("div",{class:"field"});
+    box.appendChild(h("span",{class:"lbl",text:label(key)}));
+    var allStr=arr.every(function(x){return typeof x==="string";});
+    function rerender(){var p=document.getElementById("panel");var y=window.scrollY;renderPanel();window.scrollTo(0,y);}
+    var move=function(i,d){var j=i+d;if(j<0||j>=arr.length)return;var t=arr[i];arr[i]=arr[j];arr[j]=t;changed();rerender();};
+
+    if(allStr){
+      var list=h("div",{class:"strlist"});
+      arr.forEach(function(s,i){
+        var ta=h("textarea",{rows:Math.min(8,Math.max(2,Math.ceil(s.length/72))),"aria-label":label(key)+" "+(i+1)});ta.value=s;
+        ta.addEventListener("input",function(){arr[i]=ta.value;ta.rows=Math.min(10,Math.max(2,Math.ceil(ta.value.length/72)));changed();});
+        list.appendChild(h("div",{class:"srow"},ta,
+          h("button",{type:"button",class:"btn small",text:"Up",onclick:function(){move(i,-1);}}),
+          h("button",{type:"button",class:"btn small",text:"Down",onclick:function(){move(i,1);}}),
+          confirmBtn("Delete",function(){arr.splice(i,1);changed();rerender();})));
+      });
+      box.appendChild(list);
+      box.appendChild(h("div",{class:"tools"},h("button",{type:"button",class:"btn small",text:"Add another",onclick:function(){arr.push("");changed();rerender();}})));
+      return box;
+    }
+
+    arr.forEach(function(it,i){
+      var d=h("details",{class:"item"});
+      if(openSet.has(it))d.open=true;
+      d.addEventListener("toggle",function(){if(d.open)openSet.add(it);else openSet.delete(it);});
+      var t=h("span",{class:"t",text:itemTitle(it,i)});
+      d.appendChild(h("summary",null,t));
+      var body=h("div",{class:"body"});
+      buildFields(it,body,function(){t.textContent=itemTitle(it,i);});
+      body.appendChild(h("div",{class:"tools"},
+        h("button",{type:"button",class:"btn small",text:"Move up",onclick:function(){move(i,-1);}}),
+        h("button",{type:"button",class:"btn small",text:"Move down",onclick:function(){move(i,1);}}),
+        h("button",{type:"button",class:"btn small",text:"Duplicate",onclick:function(){var c=clone(it);arr.splice(i+1,0,c);openSet.add(c);changed();rerender();}}),
+        confirmBtn("Delete this",function(){arr.splice(i,1);changed();rerender();})));
+      d.appendChild(body);
+      box.appendChild(d);
+    });
+    var tpl=arr.length?arr[arr.length-1]:null;
+    box.appendChild(h("div",{class:"tools"},h("button",{type:"button",class:"btn small",text:"Add a new one",onclick:function(){
+      if(!tpl)return;
+      var n=blank(tpl,true);
+      if("year" in n&&!n.year)n.year=new Date().getFullYear();
+      arr.unshift(n);openSet.add(n);changed();rerender();
+    }})));
+    return box;
+  }
+
+  function buildFields(obj,into,onTitleChange){
+    Object.keys(obj).forEach(function(k){
+      var v=obj[k];
+      var onIn=(k==="title"||k==="name"||k==="label"||k==="group"||k==="place"||k==="heading"||k==="year"||k==="caption")?onTitleChange:null;
+      if(typeof v==="string")into.appendChild(strField(obj,k,{onInput:onIn}));
+      else if(typeof v==="number")into.appendChild(numField(obj,k,{onInput:onIn}));
+      else if(typeof v==="boolean")into.appendChild(boolField(obj,k));
+      else if(Array.isArray(v))into.appendChild(arrayField(obj,k));
+      else if(v&&typeof v==="object"){
+        var fs=h("fieldset",{class:"group"},h("legend",{text:label(k)}));
+        buildFields(v,fs,null);into.appendChild(fs);
+      }
+    });
+  }
+
+  /* ---------- panels ---------- */
+  function counts(){
+    var p=state.publications.items;
+    return {papers:p.filter(function(x){return x.kind!=="writing";}).length,first:p.filter(function(x){return x.kind==="first";}).length,
+            writing:p.filter(function(x){return x.kind==="writing";}).length,patents:(state.patents&&state.patents.items||[]).length};
+  }
+  function quickPanel(){
+    var scholar="";(state.links||[]).forEach(function(l){if(l.key==="scholar")scholar=l.url;});
+    var wrap=h("div");
+    wrap.appendChild(h("h2",{text:"Quick update"}));
+    wrap.appendChild(h("p",{class:"help",text:"Do this whenever your numbers change. Open your Google Scholar profile, read the two numbers in the “All” column, and type them below."}));
+    if(scholar)wrap.appendChild(h("p",{class:"help"},h("a",{href:scholar,target:"_blank",rel:"noopener",text:"Open my Google Scholar profile"})));
+    var panel=h("div",{class:"panel"});
+    var row=h("div",{class:"row"});
+    row.appendChild(numField(state.metrics,"citations",{label:"Citations (all)"}));
+    row.appendChild(numField(state.metrics,"hIndex",{label:"h-index (all)"}));
+    panel.appendChild(row);
+    var dateField=strField(state.metrics,"updated",{label:"Date of these numbers",note:"Shown on the site as “as of …”."});
+    panel.appendChild(dateField);
+    panel.appendChild(h("div",{class:"tools"},h("button",{type:"button",class:"btn small",text:"Use this month",onclick:function(){
+      state.metrics.updated=new Date().toLocaleDateString("en-GB",{month:"long",year:"numeric"});changed();renderPanel();toast("Date set to "+state.metrics.updated);
+    }})));
+    wrap.appendChild(panel);
+
+    var live=h("div",{class:"panel"});
+    live.appendChild(h("div",{class:"lbl",text:"Counted automatically from your lists",style:"font-weight:600"}));
+    var c=counts();
+    live.appendChild(h("div",{class:"stats"},
+      h("div",{class:"stat"},h("b",{text:String(c.papers)}),h("span",{text:"peer-reviewed papers"})),
+      h("div",{class:"stat"},h("b",{text:String(c.first)}),h("span",{text:"as first author"})),
+      h("div",{class:"stat"},h("b",{text:String(c.writing)}),h("span",{text:"public writing pieces"})),
+      h("div",{class:"stat"},h("b",{text:String(c.patents)}),h("span",{text:"patents"}))));
+    live.appendChild(h("p",{class:"help",style:"margin:10px 0 0",text:"Add or delete a paper and these update on their own."}));
+    wrap.appendChild(live);
+
+    var auto=h("div",{class:"panel"});
+    auto.appendChild(boolField(state.metrics.live,"enabled",{label:"Fetch citations automatically from OpenAlex",note:"Optional. OpenAlex is a free scholarly database, so its counts can differ slightly from Google Scholar. When this is on, the page asks OpenAlex for the numbers each time it loads, and your typed numbers are used if that fails."}));
+    wrap.appendChild(auto);
+    wrap.appendChild(h("p",{class:"help",text:"When you finish: press “Download data.js” at the top, then replace the data.js in your website folder with it."}));
+    return wrap;
+  }
+
+  function paperPanel(){
+    var wrap=h("div");
+    wrap.appendChild(h("h2",{text:"Add a paper"}));
+    wrap.appendChild(h("p",{class:"help",text:"Fill this in and the paper goes to the top of your list on your site. You can fix anything later under “Papers”."}));
+    var f={year:new Date().getFullYear(),kind:"first",title:"",url:"",authors:"",venue:"",plain:""};
+    var panel=h("form",{class:"panel",novalidate:true});
+    var row=h("div",{class:"row"});
+    row.appendChild(numField(f,"year",{label:"Year"}));
+    var kindWrap=strField(f,"kind",{label:"Type"});
+    row.appendChild(kindWrap);
+    panel.appendChild(row);
+    panel.appendChild(strField(f,"title",{label:"Title of the paper"}));
+    panel.appendChild(strField(f,"url",{label:"Web address (the DOI link is best)",note:"For example https://doi.org/10.1000/xyz"}));
+    panel.appendChild(strField(f,"authors",{label:"Authors",note:"Write them as they appear. If your name is “Alex, R. K.” or “Kumbukattu Alex, R.” it is made bold for you."}));
+    panel.appendChild(strField(f,"venue",{label:"Journal, volume and pages",note:"Put the journal name between single stars to make it italic, like *Policy Sciences*, 59(1), 53–76"}));
+    panel.appendChild(strField(f,"plain",{label:"One plain-language line (optional)",note:"A sentence for a general reader about what the paper does. Leave it empty to show nothing."}));
+    var msg=h("p",{class:"err",role:"alert"});
+    panel.appendChild(msg);
+    panel.appendChild(h("button",{type:"submit",class:"btn go",text:"Add to my papers"}));
+    panel.addEventListener("submit",function(e){
+      e.preventDefault();
+      if(!f.title.trim()){msg.textContent="Please type the title first.";return;}
+      var authors=f.authors.trim().replace(/(^|[^*])(Kumbukattu Alex, R\.|Alex, R\. K\.)(?!\*)/g,"$1**$2**");
+      var item={year:f.year,kind:f.kind,title:f.title.trim(),url:f.url.trim(),authors:authors,venue:f.venue.trim()};
+      if(f.plain.trim())item.plain=f.plain.trim();
+      state.publications.items.unshift(item);
+      changed();
+      toast("Added. You now have "+state.publications.items.length+" items in the list.");
+      renderPanel();
+    });
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
+  function basicsPanel(){
+    var wrap=h("div");
+    wrap.appendChild(h("h2",{text:"Email and place"}));
+    var panel=h("div",{class:"panel"});
+    ["email","location"].forEach(function(k){if(typeof state[k]==="string")panel.appendChild(strField(state,k));});
+    wrap.appendChild(panel);return wrap;
+  }
+
+  function sectionPanel(key){
+    var wrap=h("div");
+    wrap.appendChild(h("h2",{text:SECTION_NAMES[key]||label(key)}));
+    wrap.appendChild(h("p",{class:"help",text:"In any text box, *word* makes italics, **word** makes bold, and [words](https://address) makes a link. {papers}, {first}, {writing}, {patents}, {citations} and {hIndex} turn into your live numbers. Click a title to open it."}));
+    if(key==="gallery")wrap.appendChild(h("p",{class:"help",text:"To add a photo: upload the picture to your site together with the other files (there are no folders), open a trip or event below, press “Add a new one” under Photos, and type the file name, for example my-photo.jpg. Upload the picture file together with data.js. A width of about 1800 pixels is plenty."}));
+    var panel=h("div",{class:"panel"});
+    var o={};o[key]=state[key];
+    if(Array.isArray(state[key]))panel.appendChild(arrayField(state,key));
+    else buildFields(state[key],panel,null);
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
+  /* ---------- navigation ---------- */
+  var order=["name","aka","hero","links","images","about","research","publications","beyond","education","awards","talks","gallery","patents","skills","contact","footer","metrics"];
+  function renderNav(){
+    var nav=document.getElementById("side");nav.innerHTML="";
+    function add(id,text){
+      var b=h("button",{type:"button",text:text,"aria-current":current===id?"true":"false",onclick:function(){current=id;renderNav();renderPanel();document.getElementById("main").focus({preventScroll:true});window.scrollTo(0,0);}});
+      nav.appendChild(b);
+    }
+    add("quick","Quick update");add("paper","Add a paper");nav.appendChild(h("hr"));
+    add("basics","Email and place");
+    order.forEach(function(k){if(state[k]&&typeof state[k]==="object")add(k,SECTION_NAMES[k]||label(k));});
+  }
+  function renderPanel(){
+    var p=document.getElementById("panel");p.innerHTML="";
+    if(current==="quick")p.appendChild(quickPanel());
+    else if(current==="paper")p.appendChild(paperPanel());
+    else if(current==="basics")p.appendChild(basicsPanel());
+    else p.appendChild(sectionPanel(current));
+  }
+
+  /* ---------- output ---------- */
+  var HEADER="/* ==========================================================================\n   YOUR WEBSITE CONTENT: edit this one file and your whole site updates.\n   This file was written by editor.html. You can open editor.html again any time\n   to change things, or edit the text between the quote marks here by hand.\n   Inside text you can use *italic*, **bold** and [link text](https://address).\n   ========================================================================== */\n\n";
+  function output(){return HEADER+"window.SITE = "+JSON.stringify(state,null,2)+";\n";}
+
+  document.getElementById("dlBtn").addEventListener("click",function(){
+    var blob=new Blob([output()],{type:"text/javascript"});
+    var a=h("a",{href:URL.createObjectURL(blob),download:"data.js"});
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    lastDownload=JSON.stringify(state);updateState();
+    toast("Downloaded. Now replace data.js in your website folder with this file.");
+  });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    var txt=output();
+    function fallback(){var ta=h("textarea",{style:"position:fixed;left:-999px"});ta.value=txt;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();return ok;}
+    var done=function(ok){if(ok){lastDownload=JSON.stringify(state);updateState();}toast(ok?"Copied. Paste it over the text in data.js.":"Could not copy here. Use Download data.js instead.");};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(fallback());});}
+    else done(fallback());
+  });
+
+  /* ---------- draft restore ---------- */
+  try{
+    var raw=localStorage.getItem(DRAFT_KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d&&d.data&&JSON.stringify(d.data)!==JSON.stringify(original)){
+        var banner=document.getElementById("draftBanner");banner.hidden=false;
+        document.getElementById("restoreBtn").addEventListener("click",function(){state=d.data;banner.hidden=true;renderNav();renderPanel();updateState();toast("Your earlier edits are back.");});
+        document.getElementById("discardBtn").addEventListener("click",function(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}banner.hidden=true;});
+      }
+    }
+  }catch(e){}
+
+  renderNav();renderPanel();updateState();
+})();
+</script>
+</body>
+</html>

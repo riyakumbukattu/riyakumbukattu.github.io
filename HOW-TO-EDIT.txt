@@ -1,0 +1,153 @@
+HOW TO EDIT YOUR WEBSITE
+========================
+
+The short version
+-----------------
+This copy has NO folders on purpose: every file (pages, photos, fonts) sits in
+one place, so any upload screen that only lets you choose files will work.
+All the words, numbers, links and photo names live in ONE file: data.js
+You never need to open index.html or render.js.
+
+You can edit data.js two ways:
+
+  A) The easy way: open editor.html in your browser. It is a plain form.
+     Make your changes, press "Download data.js", then put the downloaded file
+     into your website folder in place of the old data.js. Nothing is sent
+     anywhere. Your edits are also kept in your browser until you download them.
+
+  B) By hand: open data.js in Notepad (or any text editor) and change the text
+     between the quote marks.
+
+
+Updating your Google Scholar numbers
+------------------------------------
+1. Open your Google Scholar profile.
+2. Read "Citations" and "h-index" from the "All" column.
+3. In editor.html, open "Quick update", type the two numbers, press
+   "Use this month" for the date, then "Download data.js".
+   (By hand: find the block called metrics in data.js and change citations,
+   hIndex and updated.)
+
+Papers, first-author papers and patents are counted for you from your lists,
+so you never type those counts.
+
+Google Scholar cannot be read automatically by a website, so those two numbers
+are typed by you. If you would rather not do that, there is an optional switch:
+in editor.html, "Fetch citations automatically from OpenAlex". OpenAlex is a free
+scholarly database. Its counts can be a little different from Google Scholar's
+(when I checked, it showed 229 citations and h-index 6 for your ORCID, against
+230 and 5 in your CV), so choose whichever you prefer to quote.
+
+
+Adding a paper
+--------------
+editor.html > "Add a paper". Fill in the boxes and press the button. It goes to
+the top of the list, and your name is made bold for you.
+
+By hand, copy one whole line like this inside "publications" and edit it:
+
+  { year: 2026, kind: "first", title: "...", url: "https://doi.org/...", authors: "**Alex, R. K.**, Someone, A.", venue: "*Journal Name*, 12(3), 45-67", plain: "One plain sentence for general readers (optional)." },
+
+  kind is first, co or writing
+  **double stars** make bold, *single stars* make italic, [words](https://link) makes a link
+
+
+Adding photos to the gallery ("Snapshots from the road")
+--------------------------------------------------------
+The gallery is made of trips or events. Each one has a title, a date, a few words
+and its photos. Tapping a photo opens it large, with its caption.
+
+1. Put your picture with the other website files (there are no folders). About
+   1800 pixels on the long side is plenty; very big camera files make the page slow.
+2. In editor.html open "Photo gallery", open the trip or event, press "Add a new
+   one" under Photos, and fill in the boxes:
+     Photo file   my-photo.jpg
+     Photo description   what is in the picture, for people who use screen readers
+     Caption      a few words, shown under the large photo
+   The other boxes (small copy, width, height) can stay empty.
+3. For a new trip, press "Add a new one" under "Trips and events".
+4. Download data.js as usual, then upload data.js AND the new picture.
+
+Two single-photo trips in a row are shown side by side. Photos from other people
+appear in some of these pictures, so it is kind to check they are happy to be
+on a public page.
+
+
+Rules if you edit by hand
+-------------------------
+- Keep the quote marks, commas and brackets exactly as they are.
+- Every item in a list needs a comma after it, except the last one.
+- Do not press Enter in the middle of a piece of text. Keep it on one line.
+- If you need a straight quote mark " inside text, write it as \"  (or use curly
+  quotes, which are fine).
+- If something goes wrong, undo your last change. Or open editor.html, which
+  always writes a valid file.
+
+
+Things to change once
+---------------------
+- Photos: put a new picture with the other website files and change the file name
+  under "images" in data.js (editor.html > "Photos"). Keep faces roughly central.
+  Square or 4:5 pictures about 900 pixels wide are ideal.
+- The short description and picture that show when someone shares your link on
+  WhatsApp or LinkedIn live at the top of index.html (the lines starting
+  <meta property="og:...). Once your site has its real web address, change the
+  og:image line to the full address, for example
+  https://your-address/riya-share.jpg, because most apps need the full one.
+  riya-share.jpg is the ready-made preview card (your portrait and one line).
+- Your main photo (the round one at the top) is riya-hero.jpg. The small
+  round one near the contact section is riya-hello.jpg. To swap either,
+  replace the file or change its name under "images" in data.js. The top photo is
+  shown in a circle, so crop it as a square with your face and shoulders filling
+  most of it. A face that is too small looks distant, especially on phones.
+- "A little about me": the paragraphs, the small topic pills (the interests you
+  work on) and the closing line are all separate boxes under editor.html >
+  "About me". To add a topic, press "Add another" under the topics.
+- Your name with "Dr" in the bar at the top is the "Name in the top bar" box under
+  editor.html > "My name". The page title and the link preview line (the og:title
+  line at the top of index.html) also say "Dr Riya Kumbukattu Alex".
+
+
+Putting it online for free
+--------------------------
+Everything in this folder goes online as it is. index.html is your home page.
+
+Option 1 (my pick): GitHub Pages. Free and permanent for a public repository.
+  1. Make a free GitHub account (github.com).
+  2. Create a new repository and set it to Public. If you name it
+     yourusername.github.io, your site will be at https://yourusername.github.io
+     Any other name puts it at https://yourusername.github.io/that-name
+  3. Upload every file from this folder. There are no folders on purpose, so you can
+     press "choose your files" and select them all at once (Ctrl+A in the file window).
+  4. Settings > Pages > deploy from the main branch. Wait a minute or two.
+  To change numbers later without any software: open data.js on github.com, click
+  the pencil icon, edit, press "Commit changes". The site updates in a minute or two.
+
+Option 2: Netlify Drop (app.netlify.com/drop). Drag the whole folder onto the page
+and you get a web address straight away. BUT a site dropped without signing in is
+temporary: it is password-protected and is deleted soon after (about an hour or a
+day, depending on the page you read). Sign up for a free account and claim the
+site straight away to keep it. To update later, drag the folder on again.
+
+
+About the web address (domain)
+------------------------------
+- Free: yourusername.github.io (GitHub) or something.netlify.app (Netlify).
+  Both work for sharing publicly.
+- Your own name, like riyaalex.com, is NOT free. You buy it each year from a
+  domain seller, then point it at your site. It is optional and can be added
+  later without changing anything else.
+
+
+Before you share it publicly
+----------------------------
+- Anyone with the link can see the whole site, and search engines will find it.
+- Your email address is shown in plain text. Spam programs collect such addresses.
+  If you would rather not show it, ask Claude for a version with a contact link
+  to LinkedIn instead of the email address. (Do not just delete the email line:
+  the page expects it.)
+- You can also double-click index.html in the folder to view the site on your
+  computer. The fonts are inside the folder, so it works with no internet.
+- editor.html is not linked from your site's pages, but anyone who knew its address
+  could open it. It cannot change your live site, so this is harmless. You may
+  leave it out of the online copy and keep it on your computer.
